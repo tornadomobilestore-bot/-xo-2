@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>XO Online - لعبة متعددة اللاعبين | أونلاين</title>
+<style>
+/* ════════════════════════════════════════════════════════
+   تصميم عصري مع أنيميشن - XO Online
+════════════════════════════════════════════════════════ */
+
+:root {
+  --bg: #0a0c15;
+  --surface: #12152a;
+  --surface2: #1a1f3a;
+  --border: #2a2f4a;
+  --accent: #8b5cf6;
+  --accent2: #ec4899;
+  --x-color: #3b82f6;
+  --o-color: #ec4899;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --radius: 24px;
+  --radius-sm: 16px;
+  --shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+  --glow: 0 0 20px rgba(139,92,246,0.4);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: linear-gradient(135deg, var(--bg) 0%, #0f1425 100%);
+  color: var(--text);
+  font-family: 'Cairo', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* أنيميشنات */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.02); }
+}
+
+@keyframes cellPop {
+  0% { transform: scale(0.7); opacity: 0; }
+  80% { transform: scale(1.08); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes winFlash {
+  0%, 100% { background: rgba(34,197,94,0.15); border-color: var(--success); }
+  50% { background: rgba(34,197,94,0.35); border-color: var(--success); transform: scale(1.02); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* التنسيقات العامة */
+.container {
+  max-width: 550px;
+  margin: 0 auto;
+  padding: 20px;
+  animation: fadeInUp 0.4s ease;
+}
+
+.card {
+  background: rgba(18, 21, 42, 0.95);
+  backdrop-filter: blur(12px);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  box-shadow: var(--shadow);
+}
+
+.btn {
+  padding: 12px 24px;
+  border-radius: 60px;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+
+.btn:active { transform: scale(0.96); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #a78bfa);
+  color: white;
+  width: 100%;
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
+}
+
+.btn-primary:hover { filter: brightness(1.08); transform: translateY(-2px); }
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, var(--danger), #dc2626);
+  color: white;
+}
+
+.btn-sm { padding: 8px 16px; font-size: 0.85rem; }
+
+input, textarea {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 60px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 1rem;
+  transition: all 0.2s;
+  margin-bottom: 12px;
+}
+
+input:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+}
+
+.hidden { display: none !important; }
+
+/* تبويبات */
+.tab-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.tab {
+  flex: 1;
+  padding: 12px;
+  text-align: center;
+  background: var(--surface2);
+  border-radius: 60px;
+  cursor: pointer;
+  transition: 0.2s;
+  font-weight: 600;
+}
+
+.tab.active {
+  background: linear-gradient(135deg, var(--accent), #a78bfa);
+  color: white;
+}
+
+/* قائمة الغرف */
+.rooms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.room-item {
+  background: var(--surface2);
+  border-radius: 20px;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid var(--border);
+}
+
+.room-item:hover {
+  background: #252a4a;
+  transform: translateX(-5px);
+  border-color: var(--accent);
+}
+
+/* لوحة اللعب */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  max-width: 350px;
+  margin: 20px auto;
+}
+
+.cell {
+  aspect-ratio: 1;
+  background: var(--surface2);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 2px solid var(--border);
+}
+
+.cell:hover:not(.taken) {
+  background: #2a2f5a;
+  transform: scale(1.02);
+  border-color: var(--accent);
+}
+
+.cell.taken { cursor: default; }
+.cell.x { color: var(--x-color); text-shadow: 0 0 15px rgba(59,130,246,0.5); animation: cellPop 0.2s ease; }
+.cell.o { color: var(--o-color); text-shadow: 0 0 15px rgba(236,72,153,0.5); animation: cellPop 0.2s ease; }
+.cell.win { animation: winFlash 0.6s ease infinite; }
+
+/* لوحة النتائج */
+.score-panel {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.score-item {
+  flex: 1;
+  text-align: center;
+  padding: 12px;
+  background: var(--surface2);
+  border-radius: 20px;
+}
+
+.score-value {
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+/* حالة اللعبة */
+.status {
+  text-align: center;
+  padding: 12px 20px;
+  border-radius: 60px;
+  margin: 15px 0;
+  font-weight: 700;
+  background: var(--surface2);
+}
+
+.status-your-turn { background: rgba(34,197,94,0.2); color: var(--success); }
+.status-waiting { background: rgba(245,158,11,0.2); color: var(--warning); }
+
+/* منطقة الشات */
+.chat-area {
+  margin-top: 20px;
+  background: var(--surface2);
+  border-radius: 20px;
+  padding: 15px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.chat-message {
+  padding: 8px 12px;
+  margin: 5px 0;
+  border-radius: 16px;
+  background: var(--surface);
+  word-break: break-word;
+}
+
+.chat-message.mine {
+  background: linear-gradient(135deg, var(--accent), #a78bfa);
+  text-align: right;
+}
+
+.chat-input-area {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.chat-input-area input {
+  margin-bottom: 0;
+  flex: 1;
+}
+
+/* إشعارات */
+.notification {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface2);
+  padding: 12px 24px;
+  border-radius: 60px;
+  border-right: 4px solid var(--success);
+  z-index: 2000;
+  animation: fadeInUp 0.3s ease;
+  white-space: nowrap;
+  max-width: 90%;
+  white-space: normal;
+  text-align: center;
+}
+
+/* زر الرجوع */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.back-btn:hover { gap: 12px; }
+
+/* تحميل */
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgba(255,255,255,0.2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  margin: 20px auto;
+}
+
+/* استجابة */
+@media (max-width: 500px) {
+  .container { padding: 12px; }
+  .card { padding: 20px 16px; }
+  .board { gap: 8px; max-width: 280px; }
+  .cell { font-size: 2.2rem; border-radius: 16px; }
+  .score-value { font-size: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- شاشة المصادقة (تسجيل دخول / حساب جديد) -->
+  <div id="auth-screen" class="container">
+    <div class="card" style="text-align: center;">
+      <h1 style="font-size: 3rem; margin-bottom: 10px;">🎮 XO</h1>
+      <p style="color: var(--text-muted); margin-bottom: 30px;">العب مع الأصدقاء أونلاين • مجاني</p>
+      
+      <div class="tab-bar">
+        <div class="tab active" onclick="switchTab('login')">تسجيل دخول</div>
+        <div class="tab" onclick="switchTab('register')">حساب جديد</div>
+      </div>
+      
+      <div id="login-panel">
+        <input type="text" id="login-username" placeholder="👤 اسم المستخدم">
+        <input type="password" id="login-password" placeholder="🔒 كلمة المرور" onkeypress="if(event.key==='Enter') doLogin()">
+        <div id="login-error" style="color: var(--danger); font-size: 0.8rem; margin-bottom: 12px;"></div>
+        <button class="btn btn-primary" onclick="doLogin()">🚪 دخول</button>
+      </div>
+      
+      <div id="register-panel" class="hidden">
+        <input type="text" id="reg-username" placeholder="👤 اسم المستخدم (3-20 حرف)">
+        <input type="text" id="reg-displayname" placeholder="✨ الاسم المعروض">
+        <input type="password" id="reg-password" placeholder="🔒 كلمة المرور (4+ حروف)" onkeypress="if(event.key==='Enter') doRegister()">
+        <div id="register-error" style="color: var(--danger); font-size: 0.8rem; margin-bottom: 12px;"></div>
+        <button class="btn btn-primary" onclick="doRegister()">📝 إنشاء حساب</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- شاشة الغرف (اللوبي) -->
+  <div id="lobby-screen" class="container hidden">
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+        <h2>🎮 غرف اللعب</h2>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <span id="current-user" style="background: var(--accent); padding: 5px 15px; border-radius: 40px; font-size: 0.85rem;"></span>
+          <button class="btn btn-secondary btn-sm" onclick="logout()">🚪 خروج</button>
+        </div>
+      </div>
+      
+      <button class="btn btn-primary" onclick="openCreateRoomModal()" style="margin-bottom: 20px;">✨ إنشاء غرفة جديدة</button>
+      
+      <div id="rooms-list" class="rooms-list">
+        <div style="text-align: center; color: var(--text-muted); padding: 40px;">جاري التحميل...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- شاشة اللعب -->
+  <div id="game-screen" class="container hidden">
+    <div class="card">
+      <div class="back-btn" onclick="backToLobby()">← العودة للغرف</div>
+      
+      <div class="score-panel">
+        <div class="score-item">
+          <div>✕</div>
+          <div class="score-value" id="score-x">0</div>
+          <div id="player-x-name" style="font-size: 0.8rem;">لاعب X</div>
+        </div>
+        <div class="score-item">
+          <div>○</div>
+          <div class="score-value" id="score-o">0</div>
+          <div id="player-o-name" style="font-size: 0.8rem;">لاعب O</div>
+        </div>
+      </div>
+      
+      <div class="board" id="board"></div>
+      
+      <div class="status" id="game-status">⏳ جاري التحميل...</div>
+      
+      <div style="display: flex; gap: 12px; margin-top: 10px;">
+        <button class="btn btn-secondary" style="flex:1;" onclick="requestRestart()">🔄 إعادة اللعبة</button>
+        <button class="btn btn-secondary" style="flex:1;" onclick="copyRoomLink()">🔗 مشاركة الرابط</button>
+      </div>
+      
+      <!-- منطقة الشات -->
+      <div class="chat-area" id="chat-area">
+        <div id="chat-messages"></div>
+        <div class="chat-input-area">
+          <input type="text" id="chat-input" placeholder="اكتب رسالة..." maxlength="200" onkeypress="if(event.key==='Enter') sendChatMessage()">
+          <button class="btn btn-primary" onclick="sendChatMessage()" style="padding: 12px 20px;">📨</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة إنشاء غرفة (مودال) -->
+<div id="create-room-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); backdrop-filter: blur(8px); z-index: 2000; align-items: center; justify-content: center;">
+  <div style="background: var(--surface); border-radius: 32px; padding: 32px; max-width: 350px; width: 90%;">
+    <h3 style="margin-bottom: 20px;">✨ إنشاء غرفة جديدة</h3>
+    <input type="text" id="new-room-name" placeholder="اسم الغرفة" maxlength="40">
+    <div style="display: flex; gap: 12px; margin-top: 20px;">
+      <button class="btn btn-secondary" style="flex:1;" onclick="closeCreateRoomModal()">إلغاء</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="createRoom()">إنشاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  XO ONLINE - FRONTEND
+//  يعمل مع Backend Google Apps Script
+// ============================================================
+
+// ==================== التكوين ====================
+// ⚠️ IMPORTANT: استبدل هذا الرابط برابط تطبيق Google Apps Script الخاص بك
+const API_URL = "https://script.google.com/macros/s/AKfycby_G0TgZuhUB1kumx5TRuuP3DfnoCXHZe1EZKkeF0gibqToEr2hYVW10TQIWxF2KbAi/exec";
+
+// ==================== الحالة العامة ====================
+let currentUser = null;
+let currentRoomId = null;
+let currentRole = null; // "X" أو "O"
+let currentRoomName = null;
+let pollingInterval = null;
+
+// ==================== دوال مساعدة ====================
+function showNotification(msg, type = "success") {
+  const notif = document.createElement("div");
+  notif.className = "notification";
+  notif.style.borderRightColor = type === "success" ? "#22c55e" : type === "error" ? "#ef4444" : "#f59e0b";
+  notif.style.color = type === "success" ? "#22c55e" : type === "error" ? "#ef4444" : "#f59e0b";
+  notif.innerHTML = msg;
+  document.body.appendChild(notif);
+  setTimeout(() => notif.remove(), 3000);
+}
+
+function apiCall(params) {
+  return new Promise((resolve, reject) => {
+    const callbackName = "jsonp_callback_" + Date.now() + "_" + Math.random().toString(36).substr(2, 8);
+    const url = new URL(API_URL);
+    
+    // إضافة جميع المعاملات
+    for (let key in params) {
+      url.searchParams.append(key, params[key]);
+    }
+    url.searchParams.append("callback", callbackName);
+    
+    // إضافة التوكن إذا كان موجوداً
+    if (currentUser && currentUser.token) {
+      url.searchParams.append("token", currentUser.token);
+    }
+    
+    window[callbackName] = function(data) {
+      delete window[callbackName];
+      document.head.removeChild(script);
+      resolve(data);
+    };
+    
+    const script = document.createElement("script");
+    script.src = url.toString();
+    script.onerror = () => {
+      delete window[callbackName];
+      reject(new Error("Network error"));
+    };
+    document.head.appendChild(script);
+    
+    setTimeout(() => {
+      if (window[callbackName]) {
+        delete window[callbackName];
+        reject(new Error("Timeout"));
+      }
+    }, 15000);
+  });
+}
+
+// ==================== دوال المصادقة ====================
+function switchTab(tab) {
+  const loginPanel = document.getElementById("login-panel");
+  const registerPanel = document.getElementById("register-panel");
+  const tabs = document.querySelectorAll(".tab");
+  
+  if (tab === "login") {
+    loginPanel.classList.remove("hidden");
+    registerPanel.classList.add("hidden");
+    tabs[0].classList.add("active");
+    tabs[1].classList.remove("active");
+  } else {
+    loginPanel.classList.add("hidden");
+    registerPanel.classList.remove("hidden");
+    tabs[0].classList.remove("active");
+    tabs[1].classList.add("active");
+  }
+}
+
+async function doLogin() {
+  const username = document.getElementById("login-username").value.trim().toLowerCase();
+  const password = document.getElementById("login-password").value;
+  
+  if (!username || !password) {
+    document.getElementById("login-error").innerText = "❌ جميع الحقول مطلوبة";
+    return;
+  }
+  
+  document.getElementById("login-error").innerText = "";
+  
+  try {
+    const res = await apiCall({ action: "login", username, password });
+    if (!res.ok) {
+      document.getElementById("login-error").innerText = "❌ " + (res.error || "بيانات غير صحيحة");
+      return;
+    }
+    
+    currentUser = {
+      username: res.username,
+      displayName: res.displayName,
+      token: res.token
+    };
+    
+    localStorage.setItem("xo_user", JSON.stringify(currentUser));
+    document.getElementById("current-user").innerHTML = `👤 ${res.displayName}`;
+    showNotification(`مرحباً ${res.displayName} 👋`, "success");
+    loadRooms();
+    
+  } catch (err) {
+    document.getElementById("login-error").innerText = "❌ خطأ في الاتصال بالخادم";
+  }
+}
+
+async function doRegister() {
+  const username = document.getElementById("reg-username").value.trim().toLowerCase();
+  const displayName = document.getElementById("reg-displayname").value.trim();
+  const password = document.getElementById("reg-password").value;
+  
+  if (!username || !displayName || !password) {
+    document.getElementById("register-error").innerText = "❌ جميع الحقول مطلوبة";
+    return;
+  }
+  if (username.length < 3) {
+    document.getElementById("register-error").innerText = "❌ اسم المستخدم يجب أن يكون 3 أحرف على الأقل";
+    return;
+  }
+  if (password.length < 4) {
+    document.getElementById("register-error").innerText = "❌ كلمة المرور يجب أن تكون 4 أحرف على الأقل";
+    return;
+  }
+  
+  document.getElementById("register-error").innerText = "";
+  
+  try {
+    const res = await apiCall({ action: "register", username, displayName, password });
+    if (!res.ok) {
+      document.getElementById("register-error").innerText = "❌ " + (res.error || "فشل التسجيل");
+      return;
+    }
+    
+    showNotification("✅ تم إنشاء الحساب! يمكنك تسجيل الدخول الآن", "success");
+    switchTab("login");
+    document.getElementById("login-username").value = username;
+    
+  } catch (err) {
+    document.getElementById("register-error").innerText = "❌ خطأ في الاتصال بالخادم";
+  }
+}
+
+function logout() {
+  if (pollingInterval) clearInterval(pollingInterval);
+  currentUser = null;
+  currentRoomId = null;
+  localStorage.removeItem("xo_user");
+  
+  document.getElementById("auth-screen").classList.remove("hidden");
+  document.getElementById("lobby-screen").classList.add("hidden");
+  document.getElementById("game-screen").classList.add("hidden");
+}
+
+// ==================== دوال اللوبي والغرف ====================
+async function loadRooms() {
+  document.getElementById("auth-screen").classList.add("hidden");
+  document.getElementById("lobby-screen").classList.remove("hidden");
+  document.getElementById("game-screen").classList.add("hidden");
+  
+  const roomsList = document.getElementById("rooms-list");
+  roomsList.innerHTML = '<div class="spinner"></div>';
+  
+  try {
+    const res = await apiCall({ action: "getServers" });
+    if (!res.ok) {
+      roomsList.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 40px;">❌ فشل تحميل السيرفرات</div>';
+      return;
+    }
+    
+    // إظهار الغرف من أول سيرفر (للتبسيط)
+    const servers = res.servers || [];
+    if (servers.length === 0) {
+      roomsList.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 40px;">✨ لا توجد سيرفرات، أنشئ سيرفراً أولاً!</div>';
+      return;
+    }
+    
+    const serverId = servers[0].id;
+    const roomsRes = await apiCall({ action: "getRooms", serverId });
+    
+    if (!roomsRes.ok) {
+      roomsList.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 40px;">❌ لا توجد غرف</div>';
+      return;
+    }
+    
+    const rooms = roomsRes.rooms || [];
+    if (rooms.length === 0) {
+      roomsList.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 40px;">🚪 لا توجد غرف، أنشئ أول غرفة!</div>';
+      return;
+    }
+    
+    roomsList.innerHTML = rooms.map(room => `
+      <div class="room-item" onclick="joinRoom('${room.id}')">
+        <div>
+          <strong>🏠 ${escapeHtml(room.name)}</strong><br>
+          <small style="color: var(--text-muted);">${room.player1 ? "✕ " + room.player1 : "✕ منتظر"} | ${room.player2 ? "○ " + room.player2 : "○ منتظر"}</small>
+        </div>
+        <div style="background: ${room.status === 'waiting' ? 'var(--success)' : 'var(--warning)'}; padding: 5px 10px; border-radius: 40px; font-size: 0.7rem;">
+          ${room.status === 'waiting' ? '⏳ منتظر' : '🎮 يلعب'}
+        </div>
+      </div>
+    `).join("");
+    
+  } catch (err) {
+    roomsList.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 40px;">⚠️ خطأ في الاتصال</div>';
+  }
+}
+
+function openCreateRoomModal() {
+  document.getElementById("new-room-name").value = "";
+  document.getElementById("create-room-modal").style.display = "flex";
+}
+
+function closeCreateRoomModal() {
+  document.getElementById("create-room-modal").style.display = "none";
+}
+
+async function createRoom() {
+  const roomName = document.getElementById("new-room-name").value.trim();
+  if (!roomName) {
+    showNotification("❌ أدخل اسم الغرفة", "error");
+    return;
+  }
+  
+  closeCreateRoomModal();
+  
+  try {
+    // أولاً: الحصول على أول سيرفر (أو يمكن إنشاء سيرفر تلقائياً)
+    const serversRes = await apiCall({ action: "getServers" });
+    let serverId = null;
+    
+    if (serversRes.ok && serversRes.servers && serversRes.servers.length > 0) {
+      serverId = serversRes.servers[0].id;
+    } else {
+      // إنشاء سيرفر افتراضي إذا لم يوجد
+      const createServerRes = await apiCall({ action: "createServer", serverName: "السيرفر الرئيسي" });
+      if (!createServerRes.ok) {
+        showNotification("❌ فشل إنشاء السيرفر", "error");
+        return;
+      }
+      serverId = createServerRes.serverId;
+    }
+    
+    const res = await apiCall({ action: "createRoom", serverId, roomName });
+    if (!res.ok) {
+      showNotification("❌ فشل إنشاء الغرفة", "error");
+      return;
+    }
+    
+    showNotification("✅ تم إنشاء الغرفة", "success");
+    await joinRoom(res.roomId);
+    
+  } catch (err) {
+    showNotification("❌ خطأ في الاتصال", "error");
+  }
+}
+
+async function joinRoom(roomId) {
+  try {
+    const res = await apiCall({ action: "joinRoom", roomId });
+    if (!res.ok) {
+      showNotification("❌ " + (res.error || "فشل الانضمام للغرفة"), "error");
+      return;
+    }
+    
+    currentRoomId = roomId;
+    currentRole = res.role;
+    
+    // بدء التحديث التلقائي
+    if (pollingInterval) clearInterval(pollingInterval);
+    pollingInterval = setInterval(() => refreshGameState(), 1500);
+    
+    await refreshGameState();
+    
+    document.getElementById("auth-screen").classList.add("hidden");
+    document.getElementById("lobby-screen").classList.add("hidden");
+    document.getElementById("game-screen").classList.remove("hidden");
+    
+  } catch (err) {
+    showNotification("❌ خطأ في الاتصال", "error");
+  }
+}
+
+// ==================== دوال اللعبة ====================
+async function refreshGameState() {
+  if (!currentRoomId) return;
+  
+  try {
+    const res = await apiCall({ action: "getRoomState", roomId: currentRoomId });
+    if (!res.ok) {
+      if (res.error === "room_not_found") {
+        backToLobby();
+      }
+      return;
+    }
+    
+    updateGameUI(res.room, res.game);
+    await loadChatMessages();
+    
+  } catch (err) {
+    console.error("Refresh error:", err);
+  }
+}
+
+function updateGameUI(room, game) {
+  // تحديث أسماء اللاعبين
+  document.getElementById("player-x-name").innerHTML = room.player1 ? (room.player1 === currentUser.username ? "أنت (✕)" : room.player1) : "✕ منتظر";
+  document.getElementById("player-o-name").innerHTML = room.player2 ? (room.player2 === currentUser.username ? "أنت (○)" : room.player2) : "○ منتظر";
+  
+  // تحديث اللوحة
+  const board = game ? (game.board || Array(9).fill("")) : Array(9).fill("");
+  const boardDiv = document.getElementById("board");
+  
+  boardDiv.innerHTML = board.map((cell, i) => {
+    const cellClass = cell === "X" ? "x" : cell === "O" ? "o" : "";
+    const display = cell === "X" ? "✕" : cell === "O" ? "○" : "";
+    const isTaken = cell !== "";
+    const isMyTurn = game && game.currentTurn === currentRole && game.status === "playing";
+    const disabled = isTaken || !isMyTurn || game?.status !== "playing";
+    
+    return `<div class="cell ${cellClass} ${isTaken ? "taken" : ""}" onclick="makeMove(${i})">${display}</div>`;
+  }).join("");
+  
+  // تحديث حالة اللعبة
+  const statusDiv = document.getElementById("game-status");
+  const hasTwoPlayers = room.player1 && room.player2;
+  
+  if (!hasTwoPlayers) {
+    statusDiv.className = "status status-waiting";
+    statusDiv.innerHTML = "⏳ انتظار خصم للانضمام... 🎮";
+  } else if (game.status === "playing") {
+    if (game.currentTurn === currentRole) {
+      statusDiv.className = "status status-your-turn";
+      statusDiv.innerHTML = "🎯 دورك! اضغط على أي خانة";
+    } else {
+      statusDiv.className = "status";
+      statusDiv.innerHTML = "💭 دور الخصم... فكر جيداً";
+    }
+  } else if (game.status === "finished") {
+    if (game.winner === currentRole) {
+      statusDiv.className = "status status-your-turn";
+      statusDiv.innerHTML = "🏆 فزت! تهانينا! 🎉";
+    } else if (game.winner) {
+      statusDiv.className = "status";
+      statusDiv.innerHTML = "😔 خسرت! حظاً أوفر في المرة القادمة";
+    }
+  } else if (game.status === "draw") {
+    statusDiv.className = "status";
+    statusDiv.innerHTML = "🤝 تعادل! مباراة رائعة";
+  }
+  
+  // تحديث النتائج
+  loadUserStats();
+}
+
+async function makeMove(cell) {
+  if (!currentRoomId) return;
+  
+  try {
+    const res = await apiCall({ action: "makeMove", roomId: currentRoomId, cell });
+    if (!res.ok) {
+      if (res.error !== "not_your_turn") {
+        showNotification("❌ " + (res.error || "حركة غير صالحة"), "error");
+      }
+      return;
+    }
+    await refreshGameState();
+  } catch (err) {
+    console.error("Move error:", err);
+  }
+}
+
+async function requestRestart() {
+  if (!currentRoomId) return;
+  
+  try {
+    const res = await apiCall({ action: "restartGame", roomId: currentRoomId });
+    if (res.ok) {
+      showNotification("🔄 تمت إعادة اللعبة!", "success");
+      await refreshGameState();
+    } else {
+      showNotification("❌ فشل إعادة اللعبة", "error");
+    }
+  } catch (err) {
+    showNotification("❌ خطأ في الاتصال", "error");
+  }
+}
+
+async function loadUserStats() {
+  if (!currentUser) return;
+  
+  try {
+    const res = await apiCall({ action: "getStats", username: currentUser.username });
+    if (res.ok && res.stats) {
+      document.getElementById("score-x").innerText = res.stats.wins || 0;
+      document.getElementById("score-o").innerText = res.stats.losses || 0;
+    }
+  } catch (err) {}
+}
+
+// ==================== دوال الشات ====================
+let lastChatTimestamp = 0;
+
+async function loadChatMessages() {
+  if (!currentRoomId) return;
+  
+  try {
+    const res = await apiCall({ action: "getMessages", roomId: currentRoomId, since: lastChatTimestamp || "" });
+    if (!res.ok || !res.messages || res.messages.length === 0) return;
+    
+    const messagesDiv = document.getElementById("chat-messages");
+    const autoScroll = messagesDiv.scrollHeight - messagesDiv.clientHeight <= messagesDiv.scrollTop + 50;
+    
+    for (const msg of res.messages) {
+      if (msg.timestamp > lastChatTimestamp) {
+        lastChatTimestamp = msg.timestamp;
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `chat-message ${msg.username === currentUser?.username ? "mine" : ""}`;
+        msgDiv.innerHTML = `<strong>${escapeHtml(msg.username)}</strong><br>${escapeHtml(msg.message)}`;
+        messagesDiv.appendChild(msgDiv);
+      }
+    }
+    
+    if (autoScroll) {
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+  } catch (err) {}
+}
+
+async function sendChatMessage() {
+  const input = document.getElementById("chat-input");
+  const message = input.value.trim();
+  if (!message) return;
+  
+// تكملة السطر المقطوع وما بعده:
+  const isMyTurn   = gameData && gameData.currentTurn === state.username;
+  state.gameOver   = gameData ? (gameData.status !== "playing") : false;
+
+  // رسم مربعات اللعبة
+  board.innerHTML = cells.map((cell, idx) => {
+    let classes = "cell";
+    if (cell === "X") classes += " x-mark taken";
+    if (cell === "O") classes += " o-mark taken";
+    if (!isMyTurn || state.gameOver) classes += " disabled";
+    
+    // فحص الخلايا الفائزة لإضافة تأثير الأنيميشن
+    if (gameData && gameData.winningLine && gameData.winningLine.includes(idx)) {
+      classes += " winning-cell";
+    }
+
+    return `<div class="${classes}" onclick="makeMove(${idx})">${cell === "X" ? "✕" : cell === "O" ? "○" : ""}</div>`;
+  }).join("");
+
+  // تحديث رسالة حالة اللعبة
+  const statusMsg = document.getElementById("game-status-msg");
+  statusMsg.className = "game-status-msg"; // ريست للكلاسات
+
+  if (room.status === "waiting") {
+    statusMsg.textContent = "في انتظار انضمام لاعب آخر...";
+    statusMsg.classList.add("status-waiting");
+  } else if (gameData) {
+    if (gameData.status === "playing") {
+      if (isMyTurn) {
+        statusMsg.textContent = "دورك الآن! العب";
+        statusMsg.classList.add("status-your-turn");
+      } else {
+        statusMsg.textContent = "دور الخصم...";
+        statusMsg.classList.add("status-their-turn");
+      }
+    } else if (gameData.status === "draw") {
+      statusMsg.textContent = "تعادل!";
+      statusMsg.classList.add("status-draw");
+    } else {
+      // هناك فائز
+      const amIWinner = gameData.winner === state.username;
+      if (amIWinner) {
+        statusMsg.textContent = "مبروك! لقد فزت 🎉";
+        statusMsg.classList.add("status-won");
+      } else {
+        statusMsg.textContent = "للأسف، خسرت 💔";
+        statusMsg.classList.add("status-danger");
+      }
+    }
+  }
+
+  // إظهار زر إعادة اللعب إذا انتهت اللعبة وكان المستخدم هو منشئ الغرفة أو اللاعب الأول
+  const restartBtn = document.getElementById("restart-btn");
+  if (state.gameOver && room.player1 === state.username) {
+    restartBtn.style.display = "";
+  } else {
+    restartBtn.style.display = "none";
+  }
+}
+
+// ════════════════════════════════════════════
+//  GAME INTERACTIONS
+// ════════════════════════════════════════════
+async function makeMove(index) {
+  if (state.gameOver) return;
+  try {
+    const res = await api({ action: "makeMove", roomId: state.currentRoomId, cellIndex: index });
+    if (!res.ok) {
+      if (res.error) toast(friendlyError(res.error), "error");
+      return;
+    }
+    await refreshGameState();
+  } catch (e) {
+    toast("خطأ أثناء إرسال الخطوة", "error");
+  }
+}
+
+async function doRestart() {
+  try {
+    const res = await api({ action: "restartGame", roomId: state.currentRoomId });
+    if (res.ok) {
+      toast("تم إعادة تشغيل اللعبة", "success");
+      await refreshGameState();
+    } else {
+      toast(friendlyError(res.error), "error");
+    }
+  } catch (e) {
+    toast("خطأ في الاتصال", "error");
+  }
+}
+
+// ════════════════════════════════════════════
+//  CHAT SYSTEM
+// ════════════════════════════════════════════
+async function sendChatMessage() {
+  const input = document.getElementById("chat-input");
+  const msg = input.value.trim();
+  if (!msg || !state.currentRoomId) return;
+
+  input.value = "";
+  try {
+    const res = await api({ action: "sendChat", roomId: state.currentRoomId, message: msg });
+    if (res.ok) {
+      await fetchChatMessages();
+    }
+  } catch (_) {}
+}
+
+async function fetchChatMessages() {
+  if (!state.currentRoomId) return;
+  try {
+    const params = { action: "getChat", roomId: state.currentRoomId };
+    if (state.lastChatTs) params.since = state.lastChatTs;
+
+    const res = await api(params);
+    if (res.ok && res.messages && res.messages.length > 0) {
+      const chatBox = document.getElementById("chat-messages");
+      
+      res.messages.forEach(m => {
+        const isMine = m.sender === state.username;
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `chat-msg ${isMine ? "mine" : "theirs"}`;
+        
+        msgDiv.innerHTML = `
+          <div class="msg-name">${isMine ? "أنت" : esc(m.senderName)}</div>
+          <div class="msg-bubble">${esc(m.text)}</div>
+        `;
+        chatBox.appendChild(msgDiv);
+        state.lastChatTs = m.timestamp;
+      });
+      
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  } catch (_) {}
+}
+
+// ════════════════════════════════════════════
+//  STATS
+// ════════════════════════════════════════════
+async function loadStats() {
+  try {
+    const res = await api({ action: "getStats" });
+    if (res.ok && res.stats) {
+      document.getElementById("stat-wins").textContent = res.stats.wins || 0;
+      document.getElementById("stat-losses").textContent = res.stats.losses || 0;
+      document.getElementById("stat-draws").textContent = res.stats.draws || 0;
+    }
+  } catch (_) {}
+}
+
+// ════════════════════════════════════════════
+//  POLLING (تحديث اللعبة تلقائياً كل ثانيتين)
+// ════════════════════════════════════════════
+function startPolling() {
+  stopPolling();
+  state.pollTimer = setInterval(async () => {
+    await refreshGameState();
+  }, 2000);
+}
+
+function stopPolling() {
+  if (state.pollTimer) {
+    clearInterval(state.pollTimer);
+    state.pollTimer = null;
+  }
+}
+
+// ════════════════════════════════════════════
+//  MODALS & UTILS
+// ════════════════════════════════════════════
+let _modalAction = null;
+
+function showModal(title, bodyHtml, actionKeyword) {
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-form").innerHTML = bodyHtml;
+  _modalAction = actionKeyword;
+  document.getElementById("modal-overlay").classList.add("open");
+  
+  const firstInput = document.getElementById("modal-input-1");
+  if (firstInput) firstInput.focus();
+}
+
+function closeModal(e) {
+  if (!e || e.target.id === "modal-overlay" || e.currentTarget.tagName === "BUTTON") {
+    document.getElementById("modal-overlay").classList.remove("open");
+  }
+}
+
+async function confirmModal() {
+  const val1 = document.getElementById("modal-input-1")?.value.trim();
+  if (!val1) return;
+
+  if (_modalAction === "createServer") {
+    try {
+      const res = await api({ action: "createServer", name: val1 });
+      if (res.ok) {
+        toast("تم إنشاء السيرفر بنجاح", "success");
+        closeModal();
+        showServers();
+      } else toast(friendlyError(res.error), "error");
+    } catch (_) { toast("خطأ في الاتصال", "error"); }
+  } 
+  else if (_modalAction === "createRoom") {
+    try {
+      const res = await api({ action: "createRoom", serverId: state.currentServerId, name: val1 });
+      if (res.ok) {
+        closeModal();
+        enterRoom(res.roomId);
+      } else toast(friendlyError(res.error), "error");
+    } catch (_) { toast("خطأ في الاتصال", "error"); }
+  }
+}
+
+// دالة تنظيف النصوص من الـ HTML لتجنب الاختراق (XSS)
+function esc(str) {
+  if (!str) return "";
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function v(id) { return document.getElementById(id).value; }
+
+function setError(id, msg) { document.getElementById(id).textContent = msg; }
+
+function setBusy(id, isBusy) {
+  const btn = document.getElementById(id);
+  if (isBusy) {
+    btn.disabled = true;
+    btn.dataset.oldText = btn.innerHTML;
+    btn.innerHTML = `<div class="spinner"></div>`;
+  } else {
+    btn.disabled = false;
+    if (btn.dataset.oldText) btn.innerHTML = btn.dataset.oldText;
+  }
+}
+
+function toast(msg, type = "success") {
+  const container = document.getElementById("toast-container");
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// ترجمة الأخطاء البرمجية القادمة من السيرفر للعربية
+function friendlyError(err) {
+  switch(err) {
+    case "user_exists": return "اسم المستخدم محجوز بالفعل";
+    case "invalid_auth": return "اسم المستخدم أو كلمة المرور غير صحيحة";
+    case "not_authenticated": return "انتهت الجلسة، يرجى إعادة تسجيل الدخول";
+    case "room_full": return "الغرفة ممتلئة باللاعبين";
+    case "not_your-turn": return "ليس دورك للعب الآن";
+    default: return err || "حدث خطأ غير متوقع";
+  }
+}
+
+// فحص الجلسة السابقة عند فتح الصفحة
+window.addEventListener("DOMContentLoaded", () => {
+  if (state.token && state.displayName) {
+    saveSession(state.token, state.username, state.displayName);
+    showServers();
+  }
+});
+</script>
+</body>
+</html>
+  
